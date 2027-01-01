@@ -1,24 +1,42 @@
-name: Deploy to GitHub Pages
+name: Deploy Reading Islands to GitHub Pages
+
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Unzip site
-        run: cat reading-islands-github.zip.aa reading-islands-github.zip.ab > site.zip && mkdir -p _site && unzip -o site.zip -d _site
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Reassemble site zip from parts
+        run: |
+          : > site.zip
+          for part in reading-islands-github.zip.aa reading-islands-github.zip.ab reading-islands-github.zip.ac reading-islands-github.zip.ad; do
+            if [ -f "$part" ]; then
+              cat "$part" >> site.zip
+              echo "added $part"
+            else
+              echo "skipping missing $part"
+            fi
+          done
+          mkdir -p _site
+          unzip -q site.zip -d _site
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
   deploy:
@@ -28,5 +46,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
