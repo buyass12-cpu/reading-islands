@@ -23,7 +23,7 @@ jobs:
       - name: Reassemble site zip from parts
         run: |
           : > site.zip
-          for part in reading-islands-github.zip.aa reading-islands-github.zip.ab reading-islands-github.zip.ac reading-islands-github.zip.ad; do
+          for part in reading-islands-github.zip.aa reading-islands-github.zip.ab reading-islands-github.zip.ac reading-islands-github.zip.ad reading-islands-github.zip.ae; do
             if [ -f "$part" ]; then
               cat "$part" >> site.zip
               echo "added $part"
